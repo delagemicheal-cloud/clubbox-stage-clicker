@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #ccff00;
+            overflow-x: hidden;
+        }
+
+        body {
+            padding: 20px;
+            position: relative;
+            background-color: #0b1019;
+        }
+
+        /* =========================================
+           GLOWING CITADEL / CLUBBOX STAGE BACKDROP
+           ========================================= */
+        #stageBackdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 35%, #232d3d 0%, #141b26 50%, #090d14 100%);
+            pointer-events: none;
+        }
+
+        #stageBackdrop::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                    radial-gradient(2px 2px at 20% 70%, #39ff14 50%, transparent 100%),
+                    radial-gradient(2px 2px at 78% 75%, #39ff14 50%, transparent 100%),
+                    radial-gradient(3px 3px at 45% 88%, #55ff33 50%, transparent 100%),
+                    radial-gradient(2px 2px at 85% 30%, #ffbb33 50%, transparent 100%),
+                    radial-gradient(2px 2px at 15% 40%, #4488ff 50%, transparent 100%);
+            opacity: 0.6;
+        }
+
+        #stagePlatform {
+            position: absolute;
+            left: 50%;
+            top: 56%;
+            width: 780px;
+            height: 460px;
+            transform: translate(-50%, -50%) perspective(700px) rotateX(48deg);
+            border-radius: 50% 50% 46% 46%;
+            background: repeating-radial-gradient(
+                    circle at 50% 48%,
+                    #ffdd88 0px,
+                    #ff9900 10px,
+                    #241811 12px,
+                    #241811 26px
+            );
+            border: 14px solid #1a110b;
+            border-bottom: 34px solid #e68a00;
+            box-shadow:
+                    0 25px 0 #120b07,
+                    0 0 80px rgba(255, 165, 0, 0.45),
+                    inset 0 0 40px rgba(0, 0, 0, 0.75);
+        }
+
+        .sidePod {
+            position: absolute;
+            width: 150px;
+            height: 110px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffbb44 0%, #ff8800 35%, #241811 42%, #140d09 100%);
+            border: 6px solid #1a110b;
+            border-bottom: 14px solid #cc7700;
+            box-shadow: 0 0 25px rgba(255, 153, 0, 0.5);
+        }
+
+        #podLeft {
+            top: -25px;
+            left: 35px;
+        }
+
+        #podRight {
+            top: -20px;
+            right: 45px;
+        }
+
+        #stageArch {
+            position: absolute;
+            top: -85px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 190px;
+            height: 85px;
+            border: 10px solid #6e4726;
+            border-bottom: none;
+            border-radius: 18px 18px 0 0;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+        }
+
+        .archSpeaker {
+            width: 24px;
+            height: 24px;
+            margin-top: -12px;
+            background-color: #4a2e16;
+            border: 3px solid #8c5a30;
+            box-shadow: inset 0 0 6px #ff9900;
+        }
+
+        /* =========================================
+           UI & NEON GREEN-TO-YELLOW STYLING
+           ========================================= */
+        h1, h2, h3 {
+            color: #9eff00;
+            text-shadow: 0 0 10px rgba(57, 255, 20, 0.7), 2px 2px 4px #000000;
+        }
+
+        p {
+            color: #d4ff33;
+            text-shadow: 1px 1px 3px #000000;
+        }
+
+        hr {
+            border: 1px solid #39ff14;
+            box-shadow: 0 0 8px #39ff14;
+            margin: 18px 0;
+        }
+
+        button {
+            background-color: rgba(15, 15, 15, 0.9);
+            color: #ccff00;
+            border: 2px solid #39ff14;
+            padding: 9px 14px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.45);
+            margin: 0 6px 8px 0;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #39ff14;
+            color: #000000;
+            box-shadow: 0 0 18px #fff01f;
+        }
+
+        button:disabled {
+            border-color: #555555;
+            color: #888888;
+            background-color: rgba(20, 20, 20, 0.8);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Start Screen Styling */
+        #startScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 85vh;
+            text-align: center;
+        }
+
+        #startTitle {
+            font-size: 50px;
+            margin-bottom: 10px;
+            color: #b8ff00;
+            text-shadow: 0 0 16px #39ff14, 0 4px 10px #000000;
+        }
+
+        #startSubtitle {
+            color: #fff01f;
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            background-color: rgba(0, 0, 0, 0.65);
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(57, 255, 20, 0.5);
+        }
+
+        #startBtn {
+            font-size: 24px;
+            padding: 16px 46px;
+            border-width: 3px;
+            box-shadow: 0 0 22px #39ff14;
+        }
+
+        /* Main Game Screen */
+        #gameScreen {
+            display: none;
+            max-width: 740px;
+            margin: 0 auto;
+        }
+
+        #clickTarget {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff01f 0%, #39ff14 22%, #111111 25%, #050505 55%, #1a1a1a 58%, #000000 100%);
+            border: 4px solid #39ff14;
+            box-shadow: 0 0 22px #39ff14, inset 0 0 15px #39ff14;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            margin: 15px 0;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+
+        #clickTarget:hover {
+            box-shadow: 0 0 32px #fff01f, inset 0 0 20px #fff01f;
+            border-color: #fff01f;
+        }
+
+        #clickTarget:active {
+            transform: scale(0.92);
+            box-shadow: 0 0 42px #fff01f;
+        }
+
+        #discLabel {
+            background-color: #000000;
+            color: #fff01f;
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 1px solid #39ff14;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        #helpBox, #saveBox, #wheelBox, #advBox {
+            display: none;
+            margin-top: 10px;
+            margin-bottom: 14px;
+            padding: 12px 16px;
+            border: 2px solid #39ff14;
+            border-radius: 8px;
+            background-color: rgba(10, 10, 10, 0.92);
+            color: #ccff00;
+            box-shadow: 0 0 14px rgba(57, 255, 20, 0.45);
+            max-width: 660px;
+        }
+
+        #limitMessage {
+            display: none;
+            margin: 10px 0 14px 0;
+            padding: 10px 14px;
+            border: 2px solid #fff01f;
+            border-radius: 8px;
+            background-color: rgba(25, 20, 0, 0.92);
+            color: #fff01f;
+            font-weight: bold;
+            box-shadow: 0 0 14px rgba(255, 240, 31, 0.45);
+            max-width: 660px;
+        }
+
+        #wheelWrapper {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 10px 0;
+        }
+
+        #wheelPointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+            color: #fff01f;
+            text-shadow: 0 0 10px #39ff14, 0 2px 4px #000000;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        #spinWheelCanvas {
+            display: block;
+            border-radius: 50%;
+            border: 3px solid #39ff14;
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.55);
+            background-color: #090d14;
+        }
+
+        #wheelResult {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #fff01f;
+            min-height: 20px;
+        }
+
+        .saveSlotRow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(57, 255, 20, 0.45);
+            border-radius: 6px;
+            background-color: rgba(0, 0, 0, 0.65);
+        }
+
+        .saveSlotInfo {
+            font-size: 14px;
+            color: #fff01f;
+        }
+
+        #saveStatus {
+            font-size: 13px;
+            color: #39ff14;
+            margin-top: 6px;
+            min-height: 18px;
+        }
+
+        .advRow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border: 1px solid #444444;
+            background-color: rgba(0, 0, 0, 0.55);
+            color: #888888;
+        }
+
+        .advRow.unlocked {
+            border-color: #39ff14;
+            color: #ccff00;
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.35);
+        }
+
+        .advTitle {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .advDesc {
+            font-size: 12px;
+            color: #fff01f;
+        }
+
+        #advToast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(10, 10, 10, 0.95);
+            border: 2px solid #fff01f;
+            box-shadow: 0 0 18px #39ff14;
+            color: #ccff00;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            display: none;
+            z-index: 999;
+        }
+
+        /* Upgrade Progress Bars */
+        .upgradeBarTrack {
+            width: 100%;
+            max-width: 420px;
+            height: 12px;
+            margin: 4px 0 4px 0;
+            background-color: rgba(0, 0, 0, 0.75);
+            border: 1px solid #39ff14;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.9);
+        }
+
+        .upgradeBarFill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ffbb00 0%, #9eff00 100%);
+            transition: width 0.12s ease, background 0.12s ease;
+        }
+
+        .upgradeBarFill.affordable {
+            background: linear-gradient(90deg, #39ff14 0%, #fff01f 100%);
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.7);
+        }
+
+        .upgradeBarFill.maxed {
+            width: 100% !important;
+            background: #39ff14;
+            opacity: 0.55;
+        }
+
+        .upgradeBarLabel {
+            display: inline-block;
+            font-size: 12px;
+            color: #fff01f;
+            margin-bottom: 10px;
+        }
+    </style>
+    <title>Clubbox Stage Clicker</title>
+</head>
+<body>
+
+<!-- GLOWING CITADEL STAGE BACKGROUND -->
+<div id="stageBackdrop">
+    <div id="stagePlatform">
+        <div id="stageArch">
+            <div class="archSpeaker"></div>
+            <div class="archSpeaker"></div>
+            <div class="archSpeaker"></div>
+        </div>
+        <div id="podLeft" class="sidePod"></div>
+        <div id="podRight" class="sidePod"></div>
+    </div>
+</div>
+
+<!-- START SCREEN -->
+<div id="startScreen">
+    <h1 id="startTitle">Clubbox Stage Clicker</h1>
+    <p id="startSubtitle">Featuring DJ Epic, Hairionette, Zappez &amp; Epic Zynth</p>
+    <button id="startBtn" onclick="startGame()">START</button>
+</div>
+
+<!-- MAIN GAME SCREEN -->
+<div id="gameScreen">
+    <h1 id="title">Clubbox Stage Clicker</h1>
+
+    <button onclick="reset()">Reset</button>
+    <button id="helpBtn" onclick="toggleHelp()">Help</button>
+    <button id="saveBtn" onclick="toggleSaves()">Saves (1-5)</button>
+    <button id="wheelBtn" onclick="toggleWheel()">Spin Wheel</button>
+    <button id="advBtn" onclick="toggleAdvancements()">Advancements (<span id="advCount">0</span>/<span id="advTotal">7</span>)</button>
+
+    <div id="helpBox">
+        <p><strong>Welcome to the Clubbox Stage!</strong></p>
+        <p>Click the glowing DJ disc to earn beats and hype up DJ Epic, Hairionette, Zappez, and Epic Zynth.</p>
+        <p>• <strong>Click Power &amp; DJ Epic:</strong> Boost manual beat drops per click.</p>
+        <p>• <strong>Auto-Clicker, Hairionette, Zappez &amp; Epic Zynth:</strong> Generate automatic beats every second.</p>
+        <p>• <strong>Saves (1-5):</strong> Store up to 5 different save slots in your browser.</p>
+        <p>• <strong>Spin Wheel:</strong> Spin once per day for bonus beats, extra tap power, or auto-beats per second.</p>
+        <p>• <strong>Advancements:</strong> Unlock milestones as you build your stage crew.</p>
+        <p>• <strong>Number Limit:</strong> Beats, tap power, and auto-beats are capped at <strong>30,000,000</strong>.</p>
+    </div>
+
+    <div id="saveBox">
+        <h3>Save Slots (Up to 5)</h3>
+        <div id="saveSlotsList"></div>
+        <div id="saveStatus"></div>
+    </div>
+
+    <div id="wheelBox">
+        <h3>Clubbox Bonus Wheel (1 Spin / Day)</h3>
+        <div id="wheelWrapper">
+            <div id="wheelPointer">▼</div>
+            <canvas id="spinWheelCanvas" width="260" height="260"></canvas>
+        </div>
+        <div>
+            <button id="spinActionBtn" onclick="spinWheel()">Spin Wheel!</button>
+        </div>
+        <div id="wheelResult"></div>
+    </div>
+
+    <div id="advBox">
+        <h3>Advancements</h3>
+        <div id="advList"></div>
+    </div>
+
+    <div id="clickTarget" onclick="addPoint()">
+        <span id="discLabel">+<span id="power">1</span> BEAT</span>
+    </div>
+
+    <p>Clicks: <span id="count">0</span> (Auto: +<span id="autoPower">0</span>/sec)</p>
+
+    <div id="limitMessage">you reach your limit press reset to start again</div>
+
+    <hr>
+
+    <h2>Shop</h2>
+
+    <p>Click Power Level: <span id="level">0</span> / <span id="maxLevel">20</span></p>
+    <button id="upgradeBtn" onclick="buyUpgrade()">
+        Upgrade Click Power (Cost: <span id="cost">10</span> clicks)
+    </button>
+    <div class="upgradeBarTrack"><div id="upgradeBar" class="upgradeBarFill"></div></div>
+    <span id="upgradeBarText" class="upgradeBarLabel">0%</span>
+
+    <p>Auto-Clicker Level: <span id="autoLevel">0</span> / <span id="maxAutoLevel">10</span></p>
+    <button id="autoBtn" onclick="buyAutoClicker()">
+        Buy Auto-Clicker (Cost: <span id="autoCost">25</span> clicks)
+    </button>
+    <div class="upgradeBarTrack"><div id="autoBar" class="upgradeBarFill"></div></div>
+    <span id="autoBarText" class="upgradeBarLabel">0%</span>
+
+    <p>DJ Epic Turntable (+2 Tap): <span id="djLevel">0</span> / <span id="maxDjLevel">8</span></p>
+    <button id="djBtn" onclick="buyDjEpic()">
+        DJ Epic Turntable (Cost: <span id="djCost">60</span> clicks)
+    </button>
+    <div class="upgradeBarTrack"><div id="djBar" class="upgradeBarFill"></div></div>
+    <span id="djBarText" class="upgradeBarLabel">0%</span>
+
+    <p>Hairionette Beat Drop (+3/sec): <span id="hairLevel">0</span> / <span id="maxHairLevel">7</span></p>
+    <button id="hairBtn" onclick="buyHairionette()">
+        Hairionette Beat Drop (Cost: <span id="hairCost">100</span> clicks)
+    </button>
+    <div class="upgradeBarTrack"><div id="hairBar" class="upgradeBarFill"></div></div>
+    <span id="hairBarText" class="upgradeBarLabel">0%</span>
+
+    <p>Zappez Spark Amplifier (+5 Tap): <span id="zappezLevel">0</span> / <span id="maxZappezLevel">6</span></p>
+    <button id="zappezBtn" onclick="buyZappez()">
+        Zappez Spark Amplifier (Cost: <span id="zappezCost">180</span> clicks)
+    </button>
+    <div class="upgradeBarTrack"><div id="zappezBar" class="upgradeBarFill"></div></div>
+    <span id="zappezBarText" class="upgradeBarLabel">0%</span>
+
+    <p>Epic Zynth Pulse (+8/sec): <span id="zynthLevel">0</span> / <span id="maxZynthLevel">5</span></p>
+    <button id="zynthBtn" onclick="buyEpicZynth()">
+        Epic Zynth Pulse (Cost: <span id="zynthCost">300</span> clicks)
+    </button>
+    <div class="upgradeBarTrack"><div id="zynthBar" class="upgradeBarFill"></div></div>
+    <span id="zynthBarText" class="upgradeBarLabel">0%</span>
+</div>
+
+<div id="advToast"></div>
+
+<script>
+    const MAX_SAVES = 5;
+    const SAVE_PREFIX = "clubbox_save_slot_";
+    const DAILY_SPIN_KEY = "clubbox_last_spin_date";
+    const MAX_INT = 30000000;
+
+    function clampInt(value) {
+        const num = Math.floor(Number(value) || 0);
+        if (num > MAX_INT) return MAX_INT;
+        if (num < 0) return 0;
+        return num;
+    }
+
+    // Main Click Power
+    let clicks = 0;
+    let power = 1;
+    let upgradeCost = 10;
+    const costIncrease = 10;
+    let level = 0;
+    const maxLevel = 20;
+
+    // Auto-Clicker
+    let autoPower = 0;
+    let autoCost = 25;
+    const autoCostIncrease = 25;
+    let autoLevel = 0;
+    const maxAutoLevel = 10;
+
+    // DJ Epic (+2 Tap Power per level)
+    let djCost = 60;
+    const djCostIncrease = 40;
+    let djLevel = 0;
+    const maxDjLevel = 8;
+
+    // Hairionette (+3 Auto/sec per level)
+    let hairCost = 100;
+    const hairCostIncrease = 75;
+    let hairLevel = 0;
+    const maxHairLevel = 7;
+
+    // Zappez (+5 Tap Power per level)
+    let zappezCost = 180;
+    const zappezCostIncrease = 120;
+    let zappezLevel = 0;
+    const maxZappezLevel = 6;
+
+    // Epic Zynth (+8 Auto/sec per level)
+    let zynthCost = 300;
+    const zynthCostIncrease = 200;
+    let zynthLevel = 0;
+    const maxZynthLevel = 5;
+
+    // Stats & Advancements
+    let totalClicksEver = 0;
+    let unlockedAdv = {};
+
+    const advancementsList = [
+        { id: "first_beat", title: "First Beat", desc: "Click the DJ disc once", check: () => totalClicksEver >= 1 },
+        { id: "beat_100", title: "Warming Up", desc: "Reach 100 clicks", check: () => clicks >= 100 },
+        { id: "first_auto", title: "Hands Free", desc: "Buy an Auto-Clicker", check: () => autoLevel >= 1 },
+        { id: "dj_epic", title: "DJ in the House", desc: "Unlock DJ Epic Turntable", check: () => djLevel >= 1 },
+        { id: "full_crew", title: "Stage Crew Assembled", desc: "Own DJ Epic, Hairionette, Zappez & Epic Zynth", check: () => djLevel >= 1 && hairLevel >= 1 && zappezLevel >= 1 && zynthLevel >= 1 },
+        { id: "daily_spinner", title: "Lucky Spin", desc: "Spin the daily bonus wheel", check: () => hasSpunToday() },
+        { id: "hit_max_int", title: "Limit Breaker", desc: "Reach 30,000,000 beats", check: () => clicks >= MAX_INT }
+    ];
+
+    // Spin Wheel
+    const wheelSlices = [
+        { label: "+50 Beats", color: "#1c3b14", type: "clicks", amount: 50 },
+        { label: "+2 Auto/s", color: "#3b2c08", type: "auto", amount: 2 },
+        { label: "+150 Beats", color: "#112b3c", type: "clicks", amount: 150 },
+        { label: "+1 Tap", color: "#36143b", type: "power", amount: 1 },
+        { label: "+300 Beats", color: "#2a3b0d", type: "clicks", amount: 300 },
+        { label: "+5 Auto/s", color: "#3b180c", type: "auto", amount: 5 }
+    ];
+    let wheelAngle = 0;
+    let isSpinning = false;
+
+    function getTodayKey() {
+        const now = new Date();
+        return now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+    }
+
+    function hasSpunToday() {
+        try {
+            return localStorage.getItem(DAILY_SPIN_KEY) === getTodayKey();
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function updateSpinButtonState() {
+        const spinBtn = document.getElementById("spinActionBtn");
+        const resultEl = document.getElementById("wheelResult");
+        if (!spinBtn) return;
+
+        if (hasSpunToday()) {
+            spinBtn.disabled = true;
+            spinBtn.innerText = "Come Back Tomorrow!";
+            if (resultEl && !resultEl.innerText) {
+                resultEl.innerText = "Daily spin used. Next spin unlocks tomorrow!";
+            }
+        } else if (!isSpinning) {
+            spinBtn.disabled = false;
+            spinBtn.innerText = "Spin Wheel!";
+        }
+    }
+
+    function startGame() {
+        document.getElementById("startScreen").style.display = "none";
+        document.getElementById("gameScreen").style.display = "block";
+        renderSaveSlots();
+        updateDisplay();
+        renderAdvancements();
+        updateSpinButtonState();
+    }
+
+    function toggleHelp() {
+        const box = document.getElementById("helpBox");
+        const btn = document.getElementById("helpBtn");
+        const isOpen = box.style.display === "block";
+        box.style.display = isOpen ? "none" : "block";
+        btn.innerText = isOpen ? "Help" : "Close Help";
+    }
+
+    function toggleSaves() {
+        const box = document.getElementById("saveBox");
+        const btn = document.getElementById("saveBtn");
+        const isOpen = box.style.display === "block";
+        box.style.display = isOpen ? "none" : "block";
+        btn.innerText = isOpen ? "Saves (1-5)" : "Close Saves";
+        if (!isOpen) renderSaveSlots();
+    }
+
+    function toggleWheel() {
+        const box = document.getElementById("wheelBox");
+        const btn = document.getElementById("wheelBtn");
+        const isOpen = box.style.display === "block";
+        box.style.display = isOpen ? "none" : "block";
+        btn.innerText = isOpen ? "Spin Wheel" : "Close Wheel";
+        if (!isOpen) {
+            drawWheel(wheelAngle);
+            updateSpinButtonState();
+        }
+    }
+
+    function toggleAdvancements() {
+        const box = document.getElementById("advBox");
+        const isOpen = box.style.display === "block";
+        box.style.display = isOpen ? "none" : "block";
+        if (!isOpen) renderAdvancements();
+    }
+
+    function showAdvToast(title) {
+        const toast = document.getElementById("advToast");
+        if (!toast) return;
+        toast.innerText = "Advancement Unlocked: " + title;
+        toast.style.display = "block";
+        setTimeout(() => {
+            toast.style.display = "none";
+        }, 3000);
+    }
+
+    function checkAdvancements() {
+        let changed = false;
+        for (const adv of advancementsList) {
+            if (!unlockedAdv[adv.id] && adv.check()) {
+                unlockedAdv[adv.id] = true;
+                showAdvToast(adv.title);
+                changed = true;
+            }
+        }
+        const count = Object.keys(unlockedAdv).length;
+        const countEl = document.getElementById("advCount");
+        const totalEl = document.getElementById("advTotal");
+        if (countEl) countEl.innerText = String(count);
+        if (totalEl) totalEl.innerText = String(advancementsList.length);
+        if (changed) renderAdvancements();
+    }
+
+    function renderAdvancements() {
+        const list = document.getElementById("advList");
+        if (!list) return;
+        let html = "";
+        for (const adv of advancementsList) {
+            const isDone = Boolean(unlockedAdv[adv.id]);
+            html +=
+                '<div class="advRow ' + (isDone ? "unlocked" : "") + '">' +
+                '<div>' +
+                '<div class="advTitle">' + (isDone ? "[UNLOCKED] " : "[LOCKED] ") + adv.title + '</div>' +
+                '<div class="advDesc">' + adv.desc + '</div>' +
+                '</div>' +
+                '<div>' + (isDone ? "DONE" : "LOCKED") + '</div>' +
+                '</div>';
+        }
+        list.innerHTML = html;
+    }
+
+    function drawWheel(angle) {
+        const canvas = document.getElementById("spinWheelCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const radius = Math.min(cx, cy) - 6;
+        const sliceCount = wheelSlices.length;
+        const arcSize = (Math.PI * 2) / sliceCount;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < sliceCount; i++) {
+            const startAngle = angle + i * arcSize;
+            const endAngle = startAngle + arcSize;
+            const slice = wheelSlices[i];
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, startAngle, endAngle);
+            ctx.closePath();
+            ctx.fillStyle = slice.color;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#39ff14";
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(startAngle + arcSize / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#fff01f";
+            ctx.font = "bold 13px Arial";
+            ctx.fillText(slice.label, radius - 12, 5);
+            ctx.restore();
+        }
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        ctx.fillStyle = "#000000";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#fff01f";
+        ctx.stroke();
+    }
+
+    function awardWheelSlice(slice) {
+        if (slice.type === "clicks") {
+            clicks = clampInt(clicks + slice.amount);
+        } else if (slice.type === "auto") {
+            autoPower = clampInt(autoPower + slice.amount);
+        } else if (slice.type === "power") {
+            power = clampInt(power + slice.amount);
+        }
+        updateDisplay();
+        document.getElementById("wheelResult").innerText = "You won: " + slice.label + "!";
+    }
+
+    function spinWheel() {
+        if (isSpinning || hasSpunToday()) return;
+        isSpinning = true;
+
+        const spinBtn = document.getElementById("spinActionBtn");
+        const resultEl = document.getElementById("wheelResult");
+        spinBtn.disabled = true;
+        resultEl.innerText = "Spinning...";
+
+        const startAngle = wheelAngle;
+        const extraSpins = 5 + Math.floor(Math.random() * 4);
+        const randomOffset = Math.random() * Math.PI * 2;
+        const totalRotation = extraSpins * Math.PI * 2 + randomOffset;
+        const duration = 2600;
+        const startTime = performance.now();
+
+        function animate(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+
+            wheelAngle = startAngle + totalRotation * eased;
+            drawWheel(wheelAngle);
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                wheelAngle = wheelAngle % (Math.PI * 2);
+                isSpinning = false;
+
+                const sliceCount = wheelSlices.length;
+                const arcSize = (Math.PI * 2) / sliceCount;
+                const pointerAngle = (-Math.PI / 2 - wheelAngle) % (Math.PI * 2);
+                const normalized = (pointerAngle + Math.PI * 2) % (Math.PI * 2);
+                const winningIndex = Math.floor(normalized / arcSize) % sliceCount;
+
+                try {
+                    localStorage.setItem(DAILY_SPIN_KEY, getTodayKey());
+                } catch (e) {
+                    // Ignore storage error
+                }
+
+                awardWheelSlice(wheelSlices[winningIndex]);
+                updateSpinButtonState();
+                checkAdvancements();
+            }
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    function getSaveData(slot) {
+        try {
+            const raw = localStorage.getItem(SAVE_PREFIX + slot);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveToSlot(slot) {
+        if (slot < 1 || slot > MAX_SAVES) return;
+        const payload = {
+            clicks, power, upgradeCost, level,
+            autoPower, autoCost, autoLevel,
+            djCost, djLevel,
+            hairCost, hairLevel,
+            zappezCost, zappezLevel,
+            zynthCost, zynthLevel,
+            totalClicksEver,
+            unlockedAdv
+        };
+        try {
+            localStorage.setItem(SAVE_PREFIX + slot, JSON.stringify(payload));
+            document.getElementById("saveStatus").innerText = "Saved to Slot " + slot + "!";
+            renderSaveSlots();
+        } catch (e) {
+            document.getElementById("saveStatus").innerText = "Could not save in this browser.";
+        }
+    }
+
+    function loadFromSlot(slot) {
+        const data = getSaveData(slot);
+        if (!data) {
+            document.getElementById("saveStatus").innerText = "Slot " + slot + " is empty.";
+            return;
+        }
+        clicks = clampInt(data.clicks || 0);
+        power = clampInt(data.power || 1);
+        upgradeCost = data.upgradeCost || 10;
+        level = data.level || 0;
+
+        autoPower = clampInt(data.autoPower || 0);
+        autoCost = data.autoCost || 25;
+        autoLevel = data.autoLevel || 0;
+
+        djCost = data.djCost || 60;
+        djLevel = data.djLevel || 0;
+
+        hairCost = data.hairCost || 100;
+        hairLevel = data.hairLevel || 0;
+
+        zappezCost = data.zappezCost || 180;
+        zappezLevel = data.zappezLevel || 0;
+
+        zynthCost = data.zynthCost || 300;
+        zynthLevel = data.zynthLevel || 0;
+
+        totalClicksEver = clampInt(data.totalClicksEver || clicks);
+        unlockedAdv = data.unlockedAdv || {};
+
+        updateDisplay();
+        renderSaveSlots();
+        renderAdvancements();
+        document.getElementById("saveStatus").innerText = "Loaded Slot " + slot + "!";
+    }
+
+    function deleteSlot(slot) {
+        localStorage.removeItem(SAVE_PREFIX + slot);
+        renderSaveSlots();
+        document.getElementById("saveStatus").innerText = "Cleared Slot " + slot + ".";
+    }
+
+    function renderSaveSlots() {
+        const container = document.getElementById("saveSlotsList");
+        if (!container) return;
+        let html = "";
+        for (let slot = 1; slot <= MAX_SAVES; slot++) {
+            const data = getSaveData(slot);
+            const summary = data
+                ? "Clicks: " + clampInt(data.clicks).toLocaleString() + " | Tap: +" + clampInt(data.power).toLocaleString() + " | Auto: +" + clampInt(data.autoPower).toLocaleString() + "/s"
+                : "Empty Slot";
+            html +=
+                '<div class="saveSlotRow">' +
+                '<span class="saveSlotInfo"><strong>Slot ' + slot + ':</strong> ' + summary + '</span>' +
+                '<div>' +
+                '<button onclick="saveToSlot(' + slot + ')">Save</button>' +
+                '<button onclick="loadFromSlot(' + slot + ')" ' + (data ? "" : "disabled") + '>Load</button>' +
+                '<button onclick="deleteSlot(' + slot + ')" ' + (data ? "" : "disabled") + '>Clear</button>' +
+                '</div>' +
+                '</div>';
+        }
+        container.innerHTML = html;
+    }
+
+    function addPoint() {
+        clicks = clampInt(clicks + power);
+        totalClicksEver = clampInt(totalClicksEver + 1);
+        updateDisplay();
+    }
+
+    function buyUpgrade() {
+        if (level >= maxLevel) return;
+        if (clicks >= upgradeCost) {
+            clicks = clampInt(clicks - upgradeCost);
+            power = clampInt(power + 1);
+            level = level + 1;
+            upgradeCost = upgradeCost + costIncrease;
+            updateDisplay();
+        } else {
+            alert("Not enough clicks!");
+        }
+    }
+
+    function buyAutoClicker() {
+        if (autoLevel >= maxAutoLevel) return;
+        if (clicks >= autoCost) {
+            clicks = clampInt(clicks - autoCost);
+            autoPower = clampInt(autoPower + 1);
+            autoLevel = autoLevel + 1;
+            autoCost = autoCost + autoCostIncrease;
+            updateDisplay();
+        } else {
+            alert("Not enough clicks!");
+        }
+    }
+
+    function buyDjEpic() {
+        if (djLevel >= maxDjLevel) return;
+        if (clicks >= djCost) {
+            clicks = clampInt(clicks - djCost);
+            power = clampInt(power + 2);
+            djLevel = djLevel + 1;
+            djCost = djCost + djCostIncrease;
+            updateDisplay();
+        } else {
+            alert("Not enough clicks!");
+        }
+    }
+
+    function buyHairionette() {
+        if (hairLevel >= maxHairLevel) return;
+        if (clicks >= hairCost) {
+            clicks = clampInt(clicks - hairCost);
+            autoPower = clampInt(autoPower + 3);
+            hairLevel = hairLevel + 1;
+            hairCost = hairCost + hairCostIncrease;
+            updateDisplay();
+        } else {
+            alert("Not enough clicks!");
+        }
+    }
+
+    function buyZappez() {
+        if (zappezLevel >= maxZappezLevel) return;
+        if (clicks >= zappezCost) {
+            clicks = clampInt(clicks - zappezCost);
+            power = clampInt(power + 5);
+            zappezLevel = zappezLevel + 1;
+            zappezCost = zappezCost + zappezCostIncrease;
+            updateDisplay();
+        } else {
+            alert("Not enough clicks!");
+        }
+    }
+
+    function buyEpicZynth() {
+        if (zynthLevel >= maxZynthLevel) return;
+        if (clicks >= zynthCost) {
+            clicks = clampInt(clicks - zynthCost);
+            autoPower = clampInt(autoPower + 8);
+            zynthLevel = zynthLevel + 1;
+            zynthCost = zynthCost + zynthCostIncrease;
+            updateDisplay();
+        } else {
+            alert("Not enough clicks!");
+        }
+    }
+
+    setInterval(function() {
+        if (autoPower > 0) {
+            clicks = clampInt(clicks + autoPower);
+            updateDisplay();
+        }
+    }, 1000);
+
+    function reset() {
+        clicks = 0;
+        power = 1;
+        upgradeCost = 10;
+        level = 0;
+
+        autoPower = 0;
+        autoCost = 25;
+        autoLevel = 0;
+
+        djCost = 60;
+        djLevel = 0;
+
+        hairCost = 100;
+        hairLevel = 0;
+
+        zappezCost = 180;
+        zappezLevel = 0;
+
+        zynthCost = 300;
+        zynthLevel = 0;
+
+        totalClicksEver = 0;
+        unlockedAdv = {};
+
+        updateDisplay();
+        renderAdvancements();
+    }
+
+    function updateShopButton(btnId, costId, barId, barTextId, currentLevel, maxCap, label, costValue) {
+        const btn = document.getElementById(btnId);
+        const bar = document.getElementById(barId);
+        const barText = document.getElementById(barTextId);
+
+        if (currentLevel >= maxCap) {
+            btn.innerText = label + " (MAXED OUT)";
+            btn.disabled = true;
+            if (bar) {
+                bar.style.width = "100%";
+                bar.classList.remove("affordable");
+                bar.classList.add("maxed");
+            }
+            if (barText) {
+                barText.innerText = "MAXED OUT";
+            }
+            return;
+        }
+
+        btn.innerHTML = label + ' (Cost: <span id="' + costId + '">' + String(costValue.toLocaleString()) + '</span> clicks)';
+        btn.disabled = false;
+
+        const pct = Math.min(100, Math.floor((clicks / costValue) * 100));
+        const canAfford = clicks >= costValue;
+
+        if (bar) {
+            bar.style.width = String(pct) + "%";
+            bar.classList.remove("maxed");
+            bar.classList.toggle("affordable", canAfford);
+        }
+        if (barText) {
+            barText.innerText = canAfford ? (String(pct) + "% - Ready to buy!") : (String(pct) + "%");
+        }
+    }
+
+    function updateDisplay() {
+        const countText = clicks >= MAX_INT
+            ? MAX_INT.toLocaleString() + " (MAX)"
+            : clicks.toLocaleString();
+        document.getElementById("count").innerText = countText;
+
+        const limitMsgEl = document.getElementById("limitMessage");
+        if (limitMsgEl) {
+            limitMsgEl.style.display = clicks >= MAX_INT ? "block" : "none";
+        }
+
+        document.getElementById("power").innerText = power.toLocaleString();
+        document.getElementById("autoPower").innerText = autoPower.toLocaleString();
+
+        document.getElementById("level").innerText = String(level);
+        document.getElementById("maxLevel").innerText = String(maxLevel);
+        updateShopButton("upgradeBtn", "cost", "upgradeBar", "upgradeBarText", level, maxLevel, "Upgrade Click Power", upgradeCost);
+
+        document.getElementById("autoLevel").innerText = String(autoLevel);
+        document.getElementById("maxAutoLevel").innerText = String(maxAutoLevel);
+        updateShopButton("autoBtn", "autoCost", "autoBar", "autoBarText", autoLevel, maxAutoLevel, "Buy Auto-Clicker", autoCost);
+
+        document.getElementById("djLevel").innerText = String(djLevel);
+        document.getElementById("maxDjLevel").innerText = String(maxDjLevel);
+        updateShopButton("djBtn", "djCost", "djBar", "djBarText", djLevel, maxDjLevel, "DJ Epic Turntable", djCost);
+
+        document.getElementById("hairLevel").innerText = String(hairLevel);
+        document.getElementById("maxHairLevel").innerText = String(maxHairLevel);
+        updateShopButton("hairBtn", "hairCost", "hairBar", "hairBarText", hairLevel, maxHairLevel, "Hairionette Beat Drop", hairCost);
+
+        document.getElementById("zappezLevel").innerText = String(zappezLevel);
+        document.getElementById("maxZappezLevel").innerText = String(maxZappezLevel);
+        updateShopButton("zappezBtn", "zappezCost", "zappezBar", "zappezBarText", zappezLevel, maxZappezLevel, "Zappez Spark Amplifier", zappezCost);
+
+        document.getElementById("zynthLevel").innerText = String(zynthLevel);
+        document.getElementById("maxZynthLevel").innerText = String(maxZynthLevel);
+        updateShopButton("zynthBtn", "zynthCost", "zynthBar", "zynthBarText", zynthLevel, maxZynthLevel, "Epic Zynth Pulse", zynthCost);
+
+        checkAdvancements();
+    }
+</script>
+</body>
+</html>
